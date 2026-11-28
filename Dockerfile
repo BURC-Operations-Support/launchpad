@@ -71,6 +71,7 @@ RUN apt-get update \
         linux-libc-dev \
     && ln -sf /usr/bin/clang-format-22 /usr/local/bin/clang-format \
     && ln -sf /usr/bin/clang-tidy-22 /usr/local/bin/clang-tidy \
+    && ln -sf /usr/bin/run-clang-tidy-22 /usr/local/bin/run-clang-tidy \
     && rm -rf /var/lib/apt/lists/*
 
 # Install pinned development tools.

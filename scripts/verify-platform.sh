@@ -90,7 +90,8 @@ for dependency in \
     rosdep \
     gdb \
     clang-format \
-    clang-tidy
+    clang-tidy \
+    run-clang-tidy
 do
     check_command "$dependency"
 done
@@ -116,6 +117,32 @@ if [[ "$actual_clang_tidy" =~ version[[:space:]]+([0-9]+) ]]; then
     check_version "clang-tidy major" "22" "${BASH_REMATCH[1]}"
 else
     fail "Cannot determine clang-tidy version: $actual_clang_tidy"
+fi
+
+# Verify the LLVM parallel static analysis runner.
+#
+# Unlike clang-tidy itself, run-clang-tidy does not provide
+# a conventional version-reporting interface. Verify its
+# resolved executable against the mandated LLVM installation.
+#
+# Functional workspace analysis is verified downstream,
+# where a compilation database is available.
+
+expected_runner="$(readlink -f /usr/bin/run-clang-tidy-22)"
+actual_runner="$(readlink -f "$(command -v run-clang-tidy)")"
+
+[[ -f "$expected_runner" ]] \
+    || fail "LLVM 22 parallel analysis runner missing"
+
+[[ "$actual_runner" == "$expected_runner" ]] \
+    || fail "run-clang-tidy does not resolve to the LLVM 22 installation"
+
+pass "run-clang-tidy LLVM 22 installation"
+
+if run-clang-tidy --help >/dev/null 2>&1; then
+    pass "run-clang-tidy executable operational"
+else
+    fail "run-clang-tidy failed to execute"
 fi
 
 # Verify GoogleTest and GoogleMock development files.
