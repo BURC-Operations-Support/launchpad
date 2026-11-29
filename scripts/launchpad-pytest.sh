@@ -12,10 +12,23 @@
 set -euo pipefail
 
 PROJECT_PYTHON="/opt/venv/bin/python"
+PROJECT_VENV_CONFIG="/opt/venv/pyvenv.cfg"
 PYTEST_PYTHON="/opt/burc/tools/pytest/bin/python"
 
 if [[ ! -x "$PROJECT_PYTHON" ]]; then
     printf '[FAIL] Project Python environment unavailable.\n' >&2
+    exit 1
+fi
+
+if [[ ! -r "$PROJECT_VENV_CONFIG" ]] || ! awk -F= '
+    tolower($1) ~ /^[[:space:]]*include-system-site-packages[[:space:]]*$/ {
+        enabled = (tolower($2) ~ /^[[:space:]]*true[[:space:]]*$/ && NF == 2)
+    }
+    END { exit !enabled }
+' "$PROJECT_VENV_CONFIG"; then
+    printf '%s\n' \
+        '[FAIL] Launchpad requires system site-packages in /opt/venv for ROS Python packages and pytest plugins.' \
+        'Recreate the project environment with: uv venv --python /usr/bin/python3 --system-site-packages /opt/venv' >&2
     exit 1
 fi
 

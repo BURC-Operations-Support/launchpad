@@ -31,7 +31,8 @@ verify:
 		$(IMAGE) \
 		bash /usr/local/bin/verify-platform.sh
 
-check: build verify
+check: build
+	+$(MAKE) verify
 
 clean:
 	$(DOCKER) image rm $(IMAGE)
